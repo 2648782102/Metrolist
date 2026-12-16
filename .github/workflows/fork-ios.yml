@@ -1,0 +1,59 @@
+name: Fork iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'style/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package unsigned iOS IPA
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Use CI JDK
+        run: sed -i '' '/^org.gradle.java.home=/d' gradle.properties
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Compile iOS release framework
+        env:
+          CONFIGURATION: Release
+        run: ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-configuration-cache
+
+      - name: Build unsigned IPA
+        run: ./scripts/build_ios.sh --ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Metrolist-fork-iOS
+          path: dist/Metrolist.ipa
+          if-no-files-found: error
+          retention-days: 7
