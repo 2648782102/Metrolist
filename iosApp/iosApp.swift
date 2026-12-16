@@ -183,6 +183,11 @@ private struct AppHostView: View {
         ComposeView()
             .ignoresSafeArea()
             .statusBarHidden(statusBarHidden)
+            .overlay(alignment: .bottom) {
+                if #available(iOS 26.0, *) {
+                    LiquidGlassChrome()
+                }
+            }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.metrolist.statusBarVisibilityChanged"))) { notification in
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }

@@ -19,9 +19,14 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 
 ## Rejected features
 
+This fork intentionally develops native liquid-glass styling for the iOS and
+macOS hosts. The upstream project rejects Liquid Glass UI; that decision does
+not apply to this fork. Keep glass work in the platform hosts and their window
+chrome, and keep shared Compose UI unchanged unless a change is explicitly
+scoped to it.
+
 Do not propose or implement these additions:
 
-- Liquid Glass UI.
 - Other streaming services as music-playback backends.
 - Google Play Store publication or distribution support.
 - Comment sections.
