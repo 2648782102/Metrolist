@@ -1,0 +1,41 @@
+name: Fork checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'style/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-sources:
+    name: Validate Apple host sources
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Xcode and SDKs
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphonesimulator --show-sdk-path
+
+      - name: Validate Swift syntax against the iOS simulator SDK
+        run: |
+          swift --version
+          find iosApp -name "*.swift" -print0 | xargs -0 xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios15.0-simulator -parse
+
+      - name: Validate Xcode project and repository scripts
+        run: |
+          plutil -lint iosApp/iosApp.xcodeproj/project.pbxproj
+          plutil -lint iosApp/Configuration/Info.plist
+          python3 scripts/test_build_ios.py
+          bash -n scripts/build_ios.sh
