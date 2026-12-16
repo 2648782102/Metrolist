@@ -10,6 +10,12 @@ import com.metrolist.shared.utils.OsUtil
 import com.sun.jna.Library
 import com.sun.jna.Native
 import java.io.File
+import java.awt.Color as AwtColor
+
+internal fun macGlassTransparentColor(): AwtColor = AwtColor(0, 0, 0, 0)
+
+internal fun macLiquidGlassAvailable(): Boolean =
+    OsUtil.isMac && MacLiquidGlassLibrary.INSTANCE?.metrolist_glass_available() == 1
 
 private interface MacLiquidGlassLibrary : Library {
     fun metrolist_glass_available(): Int

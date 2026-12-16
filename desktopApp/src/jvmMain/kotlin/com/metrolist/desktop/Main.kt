@@ -165,6 +165,8 @@ import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.installMacLiquidGlass
+import com.metrolist.desktop.window.macGlassTransparentColor
+import com.metrolist.desktop.window.macLiquidGlassAvailable
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
 import com.metrolist.desktop.window.WindowVisibility
@@ -657,7 +659,7 @@ private fun DesktopWindowScope.AppContent(
                         Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(windowCornerRadius))
-                            .background(colorScheme.background),
+                            .background(if (macLiquidGlassAvailable()) Color.Transparent else colorScheme.background),
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -753,7 +755,7 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
     if (!OsUtil.isWindows && !OsUtil.isMac) return
     val window = awtWindow as? ComposeWindow ?: return
     SideEffect {
-        val background = color.toAwtColor()
+        val background = if (macLiquidGlassAvailable()) macGlassTransparentColor() else color.toAwtColor()
         window.background = background
         window.contentPane.background = background
         window.findSkiaLayer()?.let { layer ->
