@@ -385,6 +385,29 @@ kotlin {
 
 val sidecarChecksumResourcesDir = layout.buildDirectory.dir("sidecar-checksum-resources")
 val nativeResourcesDir = layout.buildDirectory.dir("native-resources")
+val macGlassLibraryDir = layout.buildDirectory.dir("mac-glass-library")
+
+// Swift is the only supported way to instantiate NSGlassEffectView on macOS 26+.
+// The generated dylib ships in the packaged app resources alongside other native libraries.
+val compileMacLiquidGlass by tasks.registering(Exec::class) {
+    onlyIf { currentOperatingSystem.isMacOsX }
+    val source = project.file("src/jvmMain/swift/MetrolistGlass.swift")
+    val output = macGlassLibraryDir.map { it.file("macos/libmetrolistglass.dylib") }
+    inputs.file(source)
+    outputs.file(output)
+    doFirst { output.get().asFile.parentFile.mkdirs() }
+    commandLine(
+        "xcrun",
+        "swiftc",
+        "-emit-library",
+        "-emit-module",
+        "-module-name", "MetrolistGlass",
+        "-target", "${if (isArm64) "arm64" else "x86_64"}-apple-macos26.0",
+        "-O",
+        "-o", output.get().asFile.absolutePath,
+        source.absolutePath,
+    )
+}
 
 // buildSrc outputs are ephemeral on CI and invalidate the configuration cache.
 val generateSidecarChecksums =
@@ -429,10 +452,15 @@ val generateSidecarChecksums =
 val syncExternalResources =
     tasks.register<Sync>("syncExternalResources") {
         dependsOn(generateSidecarChecksums)
+        dependsOn(compileMacLiquidGlass)
         into(nativeResourcesDir)
 
         from(project.file("src/desktopMain/resources")) {
             include("windows/*.dll", "windows/*.exe", "linux/*.so", "linux/bgutil*", "macos/*.dylib", "macos/bgutil*")
+        }
+
+        if (currentOperatingSystem.isMacOsX) {
+            from(compileMacLiquidGlass.map { it.outputs.files.singleFile.parentFile.parentFile })
         }
 
         if (platform == "win") {

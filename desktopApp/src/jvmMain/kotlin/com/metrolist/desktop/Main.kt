@@ -164,6 +164,7 @@ import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
+import com.metrolist.desktop.window.installMacLiquidGlass
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
 import com.metrolist.desktop.window.WindowVisibility
@@ -1621,6 +1622,7 @@ private fun runDesktopApp(args: Array<String>) {
                     }
                     startup.windowShown.complete(Unit)
                     startup.firstFrame.await()
+                    installMacLiquidGlass()
                     val renderApi = frame.findRenderApi()
                     softwareRendering = renderApi == GraphicsApi.SOFTWARE_FAST || renderApi == GraphicsApi.SOFTWARE_COMPAT
                     AppLogger.info(
