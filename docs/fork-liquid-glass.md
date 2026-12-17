@@ -83,3 +83,15 @@ xcrun swiftc -emit-library -emit-module -module-name MetrolistGlass \
 
 The unsigned IPA still needs Sideloadly or another signing tool, and the macOS
 dylib must ship inside the packaged `.app` for the desktop glass to appear.
+
+## Local iOS packaging
+
+The upstream Xcode project declares `sentry-cocoa` 9.33.0 as a Swift Package
+dependency whose binary targets download seven `xcframework.zip` archives.
+Those downloads are unreliable on this machine, so the fork drops the SPM
+dependency and the matching crash-reporting code in `iosApp.swift`. Local crash
+logs and manual report sharing remain available.
+
+With that dependency gone, `./scripts/build_ios.sh --ipa` resolves no remote
+packages and produces `dist/Metrolist.ipa` directly. The resulting binary still
+links the SwiftUI glass APIs and uses `LaunchBackground` for its launch screen.
